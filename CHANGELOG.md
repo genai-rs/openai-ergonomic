@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.29.0](https://github.com/genai-rs/openai-ergonomic/compare/v0.28.0...v0.29.0) - 2026-12-20
+
+### Fixed
+
+- [**breaking**] adapt to openai-client-base 0.39
+
+### Other
+
+- *(deps)* Update Rust crate openai-client-base to ^0.39.0
+- *(deps)* bump serde_json to 1.0.157 (RUSTSEC-2026-0649/0650/0659), replace yanked crates
+- *(deps)* Update Rust crate sha2 to ^0.11.2
+- *(deps)* Update pre-1.0 Rust updates
+- *(deps)* Update rust patch updates
+- release version 0.28.0
+
 ## [0.28.0](https://github.com/genai-rs/openai-ergonomic/compare/v0.27.0...v0.28.0) - 2026-11-20
 
 ### Added
