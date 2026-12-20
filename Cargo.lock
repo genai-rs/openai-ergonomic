@@ -1401,9 +1401,9 @@ checksum = "d6790f58c7ff633d8771f42965289203411a5e5c68388703c06e14f24770b41e"
 
 [[package]]
 name = "openai-client-base"
-version = "0.37.0"
+version = "0.39.0+openai.2.3.0.20261219"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c4ccfc68f347b9f8ab6e5ba0faa42ea7b42d3a21f010d865a4261e8efcf886a9"
+checksum = "eda8fb1c6a783babc1c2f99d9e7c08a31f2e2e576663871b817edeafdd0f22e2"
 dependencies = [
  "openai-client-base-administration",
  "openai-client-base-agents",
@@ -1420,9 +1420,9 @@ dependencies = [
 
 [[package]]
 name = "openai-client-base-administration"
-version = "0.37.0"
+version = "0.39.0+openai.2.3.0.20261219"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "859b27f32356db0da9330505fe8c8b6decd78751b3f633b82896f873a3d9a3cc"
+checksum = "d503718350c089abf236c3b3a8624d7a8de95b0f5df2afe1cd2e81c96a8e5bf0"
 dependencies = [
  "bon",
  "futures-core",
@@ -1439,9 +1439,9 @@ dependencies = [
 
 [[package]]
 name = "openai-client-base-agents"
-version = "0.37.0"
+version = "0.39.0+openai.2.3.0.20261219"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "32eaeb8d1188743d6b9a5240a958455ee059aa1469d2f6368556e6f4dbe6e048"
+checksum = "4675f7b78133ac5d7630995ccf265ced4263f2b0b64591ac2fa4de9c8a4bab9a"
 dependencies = [
  "bon",
  "futures-core",
@@ -1457,9 +1457,9 @@ dependencies = [
 
 [[package]]
 name = "openai-client-base-assistants"
-version = "0.37.0"
+version = "0.39.0+openai.2.3.0.20261219"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7dd0c1e07400342b45012182381260789c16bcec15ab709901cfcfc9f281265f"
+checksum = "f0fbd8bcbcd6cd55d1220a8b90f5d88ca0d05d6cc965d7f08030a06dd1f5f16b"
 dependencies = [
  "bon",
  "futures-core",
@@ -1476,9 +1476,9 @@ dependencies = [
 
 [[package]]
 name = "openai-client-base-chat"
-version = "0.37.0"
+version = "0.39.0+openai.2.3.0.20261219"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3b6b1bdd5760fc99d3f9d5eaaa9eb16ebb41025f51c925e547c8fb49acf03cca"
+checksum = "ef9d8751b3dde674c7daece0ade640c3b781698ebe0a0e0101ec124fc3259459"
 dependencies = [
  "bon",
  "futures-core",
@@ -1495,9 +1495,9 @@ dependencies = [
 
 [[package]]
 name = "openai-client-base-common"
-version = "0.37.0"
+version = "0.39.0+openai.2.3.0.20261219"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f4b1d0d2061cbf7240d103dc2bcbce5a2458246d8df8380a7fe042d0c9d9669d"
+checksum = "e6d69e88d1a47499637cce50160a7e7677d0c1167a652c466a410e71dd77ae0d"
 dependencies = [
  "bon",
  "futures-core",
@@ -1513,9 +1513,9 @@ dependencies = [
 
 [[package]]
 name = "openai-client-base-finetuning"
-version = "0.37.0"
+version = "0.39.0+openai.2.3.0.20261219"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3dc36cb7a47c31963b89d4acce0d28ae33cd23cffdaa558eaf5ee41a2060569d"
+checksum = "3771823b3bf86e660581f298cb9c5b68401c39902848b3969298bae36c12b96d"
 dependencies = [
  "bon",
  "futures-core",
@@ -1532,9 +1532,9 @@ dependencies = [
 
 [[package]]
 name = "openai-client-base-platform"
-version = "0.37.0"
+version = "0.39.0+openai.2.3.0.20261219"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2d88447cae7f7552d26db59c13031a5722f153ebc0340162d2dae3c06dab48e6"
+checksum = "b1b36b2a1a7001934da94aec8afa4b5e199dd472159fe8c2ecf3991edd8aefd1"
 dependencies = [
  "bon",
  "futures-core",
@@ -1551,9 +1551,9 @@ dependencies = [
 
 [[package]]
 name = "openai-client-base-realtime"
-version = "0.37.0"
+version = "0.39.0+openai.2.3.0.20261219"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f30ff82463ea1d752672ce42f5d15b8da2ec8833ce97dab38a7c409af52966f9"
+checksum = "b5870a14d28452bfd7fa2af262b077cae5c1cd01e8fbacbf9ad57c0ccd173c7c"
 dependencies = [
  "bon",
  "futures-core",
@@ -1570,9 +1570,9 @@ dependencies = [
 
 [[package]]
 name = "openai-client-base-responses"
-version = "0.37.0"
+version = "0.39.0+openai.2.3.0.20261219"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ebed188dff277dc424fbbfef8fc1f3730c029e0cc1b46acae4b6e98f21e92835"
+checksum = "67c2a04431b290fde0049058db73cd724c14e1271b59a043a0fd23776c3fb9cd"
 dependencies = [
  "bon",
  "futures-core",
@@ -1589,9 +1589,9 @@ dependencies = [
 
 [[package]]
 name = "openai-client-base-tools"
-version = "0.37.0"
+version = "0.39.0+openai.2.3.0.20261219"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "364f8d5de284c2a59f299f88a074c1bd6bc16f61a891fc30cb1f587f704cc133"
+checksum = "6af51a1ef3940ef6c065e334da05331037c4c44e85d099b241eb2ed5ff774f7d"
 dependencies = [
  "bon",
  "futures-core",
@@ -1608,9 +1608,9 @@ dependencies = [
 
 [[package]]
 name = "openai-client-base-untagged"
-version = "0.37.0"
+version = "0.39.0+openai.2.3.0.20261219"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7c792c0d69e97501c106369ef3bd648b8ef4658248bad69ab3c413df2d2e1256"
+checksum = "900725bf49f59f10fa2f1accec6770be80e7e6bd9301957515653f6ebfea26e0"
 dependencies = [
  "bon",
  "futures-core",
