@@ -4,8 +4,10 @@
 use std::borrow::Cow;
 
 use openai_client_base::models::{
-    ChatCompletionMessageToolCallsInner, CustomToolCall, DetailEnum, FunctionToolCall, InputItem,
-    OutputItem,
+    custom_tool_call_output, function_call_output_item_param, ChatCompletionMessageToolCallsInner,
+    CustomToolCall, CustomToolCallOutput, CustomToolCallOutputOutput, DetailEnum,
+    FunctionCallOutputItemParam, FunctionCallOutputItemParamOutput, FunctionToolCall, InputItem,
+    Item, OutputItem,
 };
 use serde::Serialize;
 use serde_json::{json, Value};
@@ -652,7 +654,32 @@ impl CallAnswer {
             "call_id": self.call_id,
             "output": self.output.to_json(),
         });
-        serde_json::from_value(value.clone()).unwrap_or(InputItem::Unknown(value))
+        serde_json::from_value(value).unwrap_or_else(|_| self.text_input_item())
+    }
+
+    /// The answer with its output as one string, built from the typed item so that it cannot
+    /// fail: the fallback of [`to_input_item`](Self::to_input_item) when the generated type
+    /// does not decode the full output.
+    fn text_input_item(&self) -> InputItem {
+        let text = self
+            .output
+            .to_chat_text()
+            .unwrap_or_else(|_| self.output.to_json().to_string());
+        let item = if matches!(self.kind, ToolKind::Custom) {
+            Item::Value(CustomToolCallOutput::new(
+                custom_tool_call_output::Type::CustomToolCallOutput,
+                self.call_id.clone(),
+                CustomToolCallOutputOutput::StringOutput(text),
+            ))
+        } else {
+            let mut param = FunctionCallOutputItemParam::new(
+                function_call_output_item_param::Type::FunctionCallOutput,
+                FunctionCallOutputItemParamOutput::Text(text),
+            );
+            param.call_id = Some(Some(self.call_id.clone()));
+            Item::FunctionCallOutputItemParam(param)
+        };
+        InputItem::Item(item)
     }
 }
 
@@ -745,6 +772,26 @@ mod tests {
                 {"type": "input_text", "text": "done"},
                 {"type": "input_image", "image_url": "https://example.com/a.png", "detail": "low"}
             ])
+        );
+    }
+
+    #[test]
+    fn text_input_item_is_the_answer_as_one_string() {
+        let call = ToolInvocation::function("call_1", "f", "{}");
+        let answer = CallAnswer::new(
+            &call,
+            vec![OutputContent::text("4"), OutputContent::text("2")],
+            true,
+        );
+        assert_eq!(
+            serde_json::to_value(answer.text_input_item()).unwrap(),
+            json!({"type": "function_call_output", "call_id": "call_1", "output": "42"})
+        );
+        let call = ToolInvocation::custom("call_2", "patch", "*** Begin");
+        let answer = CallAnswer::new(&call, "done", true);
+        assert_eq!(
+            serde_json::to_value(answer.text_input_item()).unwrap(),
+            json!({"type": "custom_tool_call_output", "call_id": "call_2", "output": "done"})
         );
     }
 }

@@ -4,8 +4,8 @@ use openai_client_base::models::{
     easy_input_message, function_call_output_item_param, function_tool, CreateResponse,
     EasyInputMessage, EasyInputMessageContent, FunctionCallOutputItemParam,
     FunctionCallOutputItemParamOutput, FunctionTool, IncludeEnum, InputItem, InputParam, Item,
-    Reasoning, ReasoningEffort, ResponseTextParam, TextResponseFormatConfiguration,
-    TextResponseFormatJsonSchema, Tool, ToolChoiceParam,
+    Reasoning, ReasoningEffort, ResponseTextParam, ResponsesAudioInputItem,
+    TextResponseFormatConfiguration, TextResponseFormatJsonSchema, Tool, ToolChoiceParam,
 };
 use serde_json::Value;
 use std::collections::HashMap;
@@ -53,18 +53,39 @@ impl ResponsesBuilder {
     }
 
     /// Append an input item. Text input set with [`input_text`](Self::input_text) becomes a
-    /// user message first.
+    /// user message first; a media input list (`InputParam::MediaInputItemList`, set with
+    /// [`params_mut`](Self::params_mut)) stays one, the item appended to it.
     #[must_use]
-    pub fn input_item(mut self, item: InputItem) -> Self {
-        self.items().push(item);
-        self
+    pub fn input_item(self, item: InputItem) -> Self {
+        self.input_items([item])
     }
 
     /// Append input items, such as the output items of an earlier response
     /// ([`ResponsesResponse::output_as_input`](super::ResponsesResponse::output_as_input)).
     #[must_use]
     pub fn input_items(mut self, items: impl IntoIterator<Item = InputItem>) -> Self {
-        self.items().extend(items);
+        let input = match self.params.input.take() {
+            None => InputParam::InputItemList(items.into_iter().collect()),
+            Some(InputParam::InputItemList(mut list)) => {
+                list.extend(items);
+                InputParam::InputItemList(list)
+            }
+            Some(InputParam::TextInput(text)) => {
+                let mut list = vec![InputItem::EasyInputMessage(EasyInputMessage {
+                    role: easy_input_message::Role::User,
+                    content: EasyInputMessageContent::TextInput(text),
+                    phase: None,
+                    r#type: Some(easy_input_message::Type::Message),
+                })];
+                list.extend(items);
+                InputParam::InputItemList(list)
+            }
+            Some(InputParam::MediaInputItemList(mut list)) => {
+                list.extend(items.into_iter().map(ResponsesAudioInputItem::Value));
+                InputParam::MediaInputItemList(list)
+            }
+        };
+        self.params.input = Some(input);
         self
     }
 
@@ -143,26 +164,6 @@ impl ResponsesBuilder {
             r#type: Some(easy_input_message::Type::Message),
         };
         self.input_item(InputItem::EasyInputMessage(message))
-    }
-
-    /// The input as a list of items, turning text input into a user message.
-    fn items(&mut self) -> &mut Vec<InputItem> {
-        let items = match self.params.input.take() {
-            None => Vec::new(),
-            Some(InputParam::InputItemList(items)) => items,
-            Some(InputParam::TextInput(text)) => {
-                vec![InputItem::EasyInputMessage(EasyInputMessage {
-                    role: easy_input_message::Role::User,
-                    content: EasyInputMessageContent::TextInput(text),
-                    phase: None,
-                    r#type: Some(easy_input_message::Type::Message),
-                })]
-            }
-        };
-        match self.params.input.insert(InputParam::InputItemList(items)) {
-            InputParam::InputItemList(items) => items,
-            InputParam::TextInput(_) => unreachable!("the input was just set to a list"),
-        }
     }
 
     /// Set the instructions: a system (or developer) message for this response.
@@ -364,6 +365,7 @@ impl crate::builders::Builder<CreateResponse> for ResponsesBuilder {
             None => false,
             Some(InputParam::TextInput(text)) => !text.is_empty(),
             Some(InputParam::InputItemList(items)) => !items.is_empty(),
+            Some(InputParam::MediaInputItemList(items)) => !items.is_empty(),
         };
         if !has_input && params.previous_response_id.is_none() && params.prompt.is_none() {
             return Err(crate::Error::InvalidRequest(
@@ -457,6 +459,27 @@ mod tests {
             serde_json::to_value(&request).unwrap(),
             json!({"model": "gpt-4.1-mini", "input": "Hello"})
         );
+    }
+
+    #[test]
+    fn appends_items_to_a_media_input_list() {
+        let mut builder = ResponsesBuilder::new("gpt-4.1");
+        builder.params_mut().input = Some(InputParam::MediaInputItemList(Vec::new()));
+        let request = builder.user("Hi").build().unwrap();
+        let Some(InputParam::MediaInputItemList(items)) = &request.input else {
+            panic!(
+                "the input is no longer a media input list: {:?}",
+                request.input
+            );
+        };
+        assert_eq!(items.len(), 1);
+        assert_eq!(
+            serde_json::to_value(&request).unwrap()["input"],
+            json!([{"type": "message", "role": "user", "content": "Hi"}])
+        );
+        let mut empty = ResponsesBuilder::new("gpt-4.1");
+        empty.params_mut().input = Some(InputParam::MediaInputItemList(Vec::new()));
+        assert!(empty.build().is_err());
     }
 
     #[test]
