@@ -1127,7 +1127,10 @@ async fn reasoning_is_replayed_encrypted_when_nothing_is_stored() {
         assert_eq!(seen[0]["include"], json!(["reasoning.encrypted_content"]));
         let reasoning = input_of(&seen[1], "reasoning");
         assert_eq!(reasoning[0]["encrypted_content"], "gAAAA");
-        assert!(reasoning[0].get("id").is_none());
+        // The generated `ReasoningItem` requires its id (openai-client-base 0.39); the other
+        // items are sent without theirs.
+        assert_eq!(reasoning[0]["id"], "rs_1");
+        assert!(input_of(&seen[1], "function_call")[0].get("id").is_none());
     }
 
     // Stored: no include (even for a reasoning model), the items keep their ids.

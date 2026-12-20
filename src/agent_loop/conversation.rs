@@ -7,7 +7,7 @@ use openai_client_base::models::{ChatCompletionRequestMessage, InputItem, Output
 use serde_json::{json, Map, Value};
 
 use super::config::ModelCaps;
-use crate::tool_framework::{CallAnswer, ToolInvocation, ToolKind, ABORTED_OUTPUT};
+use crate::tool_framework::{CallAnswer, ToolInvocation, ToolKind};
 
 /// The text that replaces an image when the model takes none ([`ModelCaps::images`]).
 pub const IMAGE_OMITTED: &str = "[image omitted: the model does not accept images]";
@@ -138,7 +138,7 @@ impl Conversation {
     }
 
     fn push_message(&mut self, role: &str, text: &str) {
-        self.items.push(to_item(
+        self.items.extend(to_item(
             json!({"type": "message", "role": role, "content": text}),
         ));
     }
@@ -162,7 +162,7 @@ impl Conversation {
         if let Some(namespace) = &call.namespace {
             value["namespace"] = Value::String(namespace.clone());
         }
-        self.items.push(to_item(value));
+        self.items.extend(to_item(value));
     }
 
     /// Append the answer to a call: a `function_call_output` or a `custom_tool_call_output`.
@@ -181,7 +181,7 @@ impl Conversation {
     pub fn record_output_item(&mut self, item: &OutputItem) {
         let value = serde_json::to_value(item).unwrap_or(Value::Null);
         if value.is_object() {
-            self.items.push(to_item(value));
+            self.items.extend(to_item(value));
         }
     }
 
@@ -296,16 +296,9 @@ impl Conversation {
                     while at < self.items.len() && link(&self.items[at]) != Link::None {
                         at += 1;
                     }
-                    let answer = call.map_or_else(
-                        || {
-                            to_item(json!({
-                                "type": "function_call_output",
-                                "call_id": id,
-                                "output": ABORTED_OUTPUT,
-                            }))
-                        },
-                        |call| CallAnswer::aborted(&call).to_input_item(),
-                    );
+                    // Without a readable call, answer it as a function call.
+                    let call = call.unwrap_or_else(|| ToolInvocation::function(id.clone(), "", ""));
+                    let answer = CallAnswer::aborted(&call).to_input_item();
                     self.items.insert(at, answer);
                     report.aborted.push(id);
                 }
@@ -328,8 +321,10 @@ impl Conversation {
                     }
                 }
                 if count > 0 {
-                    *item = to_item(value);
-                    report.images += count;
+                    if let Some(replaced) = to_item(value) {
+                        *item = replaced;
+                        report.images += count;
+                    }
                 }
             }
         }
@@ -377,7 +372,8 @@ impl Conversation {
 
     /// The input of a stateless request: the items without their ids (the server kept none), and
     /// without the reasoning it cannot read back (reasoning items without encrypted content).
-    /// Item references are kept.
+    /// Item references are kept, and so is the id of an item whose type requires one (a
+    /// reasoning item: the generated `InputItem` cannot hold it without).
     pub(crate) fn stateless_input(&self) -> Vec<InputItem> {
         self.items
             .iter()
@@ -402,7 +398,8 @@ impl Conversation {
                 if map.remove("id").is_none() {
                     return Some(item.clone());
                 }
-                Some(InputItem::Unknown(value))
+                // An item whose type requires its id (reasoning) is kept as it was.
+                Some(serde_json::from_value(value).unwrap_or_else(|_| item.clone()))
             })
             .collect()
     }
@@ -546,9 +543,15 @@ fn view(item: &InputItem) -> Value {
     serde_json::to_value(item).unwrap_or(Value::Null)
 }
 
-/// An item from JSON: the generated type when it decodes, else the JSON as it is.
-fn to_item(value: Value) -> InputItem {
-    serde_json::from_value(value.clone()).unwrap_or(InputItem::Unknown(value))
+/// An item from JSON, if the generated type decodes it. `InputItem` has no variant for a type it
+/// does not know (since openai-client-base 0.39), so such an item is left out, with a warning.
+fn to_item(value: Value) -> Option<InputItem> {
+    let kind = value.get("type").and_then(Value::as_str).map(str::to_owned);
+    serde_json::from_value(value)
+        .map_err(|error| {
+            tracing::warn!(%error, kind = kind.as_deref().unwrap_or_default(), "item left out of the conversation");
+        })
+        .ok()
 }
 
 fn link(item: &InputItem) -> Link {
@@ -645,7 +648,7 @@ fn chat_content(content: &Value, role: &str) -> Value {
 mod tests {
     #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
     use super::*;
-    use crate::tool_framework::OutputContent;
+    use crate::tool_framework::{OutputContent, ABORTED_OUTPUT};
 
     fn types(conversation: &Conversation) -> Vec<String> {
         conversation
@@ -758,14 +761,16 @@ mod tests {
     #[test]
     fn stateless_input_drops_ids_and_unreadable_reasoning() {
         let conversation = Conversation::from_items([
-            to_item(json!({"type": "reasoning", "id": "rs_1", "summary": []})),
+            to_item(json!({"type": "reasoning", "id": "rs_1", "summary": []})).unwrap(),
             to_item(
                 json!({"type": "reasoning", "id": "rs_2", "summary": [], "encrypted_content": "gAAA"}),
-            ),
+            )
+            .unwrap(),
             to_item(
                 json!({"type": "function_call", "id": "fc_1", "call_id": "a", "name": "f", "arguments": "{}"}),
-            ),
-            to_item(json!({"type": "item_reference", "id": "msg_1"})),
+            )
+            .unwrap(),
+            to_item(json!({"type": "item_reference", "id": "msg_1"})).unwrap(),
         ]);
         let input: Vec<Value> = conversation
             .stateless_input()
@@ -774,7 +779,8 @@ mod tests {
             .collect();
         assert_eq!(input.len(), 3);
         assert_eq!(input[0]["encrypted_content"], "gAAA");
-        assert!(input[0].get("id").is_none());
+        // `ReasoningItem` requires its id (openai-client-base 0.39).
+        assert_eq!(input[0]["id"], "rs_2");
         assert!(input[1].get("id").is_none());
         assert_eq!(input[2]["id"], "msg_1");
     }
@@ -798,9 +804,8 @@ mod tests {
             ],
             true,
         ));
-        conversation.push(to_item(
-            json!({"type": "reasoning", "id": "rs", "summary": []}),
-        ));
+        conversation
+            .push(to_item(json!({"type": "reasoning", "id": "rs", "summary": []})).unwrap());
         let messages: Vec<Value> = conversation
             .to_chat_messages()
             .iter()

@@ -8,7 +8,7 @@ use crate::semantic_conventions::operation_names;
 use crate::time::Instant;
 use crate::Error;
 use openai_client_base::apis::usage_api;
-use openai_client_base::models::UsageResponse;
+use openai_client_base::models::{PublicOrganizationCostsResource, UsageResponse};
 
 /// Client for usage API.
 #[derive(Debug, Clone, Copy)]
@@ -493,7 +493,7 @@ impl<T: Default + crate::MaybeSend + crate::MaybeSync> UsageClient<'_, T> {
     }
 
     /// Get cost data.
-    pub async fn costs(&self, builder: UsageBuilder) -> Result<UsageResponse> {
+    pub async fn costs(&self, builder: UsageBuilder) -> Result<PublicOrganizationCostsResource> {
         // Prepare interceptor context
         let mut state = T::default();
         let operation = operation_names::USAGE_COSTS;
