@@ -43,7 +43,7 @@ tower = { version = "^0.5.3", default-features = false, features = ["util", "ret
 url = "^2.5.9"
 futures = "^0.3.34"
 thiserror = "^2.0.21"
-tracing = "^0.1.44"
+tracing = "^0.1.45"
 opentelemetry = { optional = true, version = "^0.33.1", features = ["trace"] }
 opentelemetry_sdk = { optional = true, version = "^0.33.1", features = ["rt-tokio", "trace", "experimental_trace_batch_span_processor_with_async_runtime"] }
 opentelemetry-otlp = { optional = true, version = "^0.33.1", default-features = false, features = ["trace", "http-proto", "reqwest-client"] }
@@ -58,7 +58,7 @@ sha2 = { version = "^0.11.2", optional = true }
 # Streaming callbacks (`spawn`), retry backoff of upload parts (`time`), media saved to files (`fs`).
 tokio = { version = "^1.54.1", features = ["rt", "time", "fs"] }
 # test-utils: MockOpenAIServer wraps openai-mock-server.
-openai-mock-server = { version = "^0.2.5", optional = true }
+openai-mock-server = { version = "^0.2.6", optional = true }
 
 # WebAssembly in a JavaScript host (wasm32-unknown-unknown): streaming callbacks run with `spawn_local`, timers are the
 # host's `setTimeout` and clocks `performance.now()`/`Date.now()` (std's panic there). See docs/webassembly.md.
@@ -72,13 +72,13 @@ tokio = { version = "^1.54.1", features = ["full"] }
 tokio-stream = { version = "^0.1.19", features = ["io-util"] }
 mockito = "^1.7.2"
 # A scripted mock of the OpenAI API, on the server generated from the same spec as openai-client-base.
-openai-mock-server = "^0.2.5"
-tracing-subscriber = { version = "^0.3.23", features = ["env-filter"] }
+openai-mock-server = "^0.2.6"
+tracing-subscriber = { version = "^0.3.24", features = ["env-filter"] }
 regex = "^1.13.2"
 tempfile = "^3.27.0"
 # InMemorySpanExporter for the interceptor's span attribute tests.
 opentelemetry_sdk = { version = "^0.33.1", features = ["trace", "testing"] }
-rand = "^0.10.4"
+rand = "^0.10.5"
 tower = { version = "^0.5.3", features = ["util", "retry", "timeout"] }
 reqwest = { version = "^0.13.5", default-features = false, features = ["json", "stream"] }
 
