@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.29.1](https://github.com/genai-rs/openai-ergonomic/compare/v0.29.0...v0.29.1) - 2026-12-21
+
+### Other
+
+- *(deps)* Update pre-1.0 Rust updates
+- *(deps)* Update Rust crate serde_json to ^1.0.157
+
 ## [0.29.0](https://github.com/genai-rs/openai-ergonomic/compare/v0.28.0...v0.29.0) - 2026-12-20
 
 ### Fixed
